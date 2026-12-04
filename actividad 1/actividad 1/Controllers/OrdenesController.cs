@@ -195,5 +195,59 @@ namespace actividad_1.Controllers
 
             return View(orden);
         }
+
+        /// <summary>
+        /// Actualiza el estado de una orden desde el listado o desde la ficha.
+        /// Valida el estado contra la lista permitida y conserva el origen.
+        /// </summary>
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult ActualizarEstado(int id, string? estado, string? returnUrl)
+        {
+            if (string.IsNullOrWhiteSpace(estado) ||
+                !OrdenServicio.EstadosDisponibles.Contains(estado))
+            {
+                TempData["Mensaje"] = "Selecciona un estado válido para la orden.";
+                TempData["MensajeTipo"] = "danger";
+                return Redirigir(returnUrl);
+            }
+
+            var orden = _ordenes.FirstOrDefault(o => o.Id == id);
+
+            if (orden is null)
+            {
+                TempData["Mensaje"] = "La orden indicada no existe o fue eliminada.";
+                TempData["MensajeTipo"] = "danger";
+                return Redirigir(returnUrl);
+            }
+
+            if (orden.Estado == estado)
+            {
+                TempData["Mensaje"] = $"La orden {orden.CodigoOrden} ya se encuentra en estado «{estado}».";
+                TempData["MensajeTipo"] = "info";
+                return Redirigir(returnUrl);
+            }
+
+            lock (_candado)
+            {
+                orden.Estado = estado;
+            }
+
+            TempData["Mensaje"] = $"La orden {orden.CodigoOrden} se actualizó al estado «{estado}».";
+            TempData["MensajeTipo"] = "success";
+
+            return Redirigir(returnUrl);
+        }
+
+        /// <summary>Redirige al origen si es una URL local; de lo contrario, al listado.</summary>
+        private IActionResult Redirigir(string? returnUrl)
+        {
+            if (!string.IsNullOrWhiteSpace(returnUrl) && Url.IsLocalUrl(returnUrl))
+            {
+                return Redirect(returnUrl);
+            }
+
+            return RedirectToAction(nameof(Index));
+        }
     }
 }

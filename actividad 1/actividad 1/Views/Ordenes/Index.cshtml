@@ -165,10 +165,36 @@ else
                             <td class="text-end fw-semibold">@orden.CostoFormateado</td>
                             <td class="text-nowrap">@orden.FechaIngreso.ToString("dd/MM/yyyy")</td>
                             <td class="text-end">
-                                <a asp-action="Details" asp-route-id="@orden.Id"
-                                   class="btn tf-btn-outline btn-sm">
-                                    Ver detalle
-                                </a>
+                                <div class="tf-action-group">
+                                    <form asp-action="ActualizarEstado" method="post" class="tf-status-form">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@orden.Id" />
+                                        <input type="hidden" name="returnUrl"
+                                               value="@Url.Action("Index", new { buscar = buscar, estado = estadoActual })" />
+                                        <label class="visually-hidden" for="estado-@orden.Id">
+                                            Nuevo estado de la orden @orden.CodigoOrden
+                                        </label>
+                                        <select id="estado-@orden.Id" name="estado"
+                                                class="form-select form-select-sm tf-status-select">
+                                            @foreach (var estadoOpcion in actividad_1.Models.OrdenServicio.EstadosDisponibles)
+                                            {
+                                                if (estadoOpcion == orden.Estado)
+                                                {
+                                                    <option value="@estadoOpcion" selected>@estadoOpcion</option>
+                                                }
+                                                else
+                                                {
+                                                    <option value="@estadoOpcion">@estadoOpcion</option>
+                                                }
+                                            }
+                                        </select>
+                                        <button type="submit" class="btn tf-btn-primary btn-sm">Actualizar</button>
+                                    </form>
+                                    <a asp-action="Details" asp-route-id="@orden.Id"
+                                       class="btn tf-btn-outline btn-sm">
+                                        Ver detalle
+                                    </a>
+                                </div>
                             </td>
                         </tr>
                     }
@@ -200,8 +226,32 @@ else
                                 <dd>@orden.CostoFormateado</dd>
                             </div>
                         </dl>
+                        <form asp-action="ActualizarEstado" method="post" class="tf-status-form tf-status-form-card">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@orden.Id" />
+                            <input type="hidden" name="returnUrl"
+                                   value="@Url.Action("Index", new { buscar = buscar, estado = estadoActual })" />
+                            <label class="visually-hidden" for="estado-m-@orden.Id">
+                                Nuevo estado de la orden @orden.CodigoOrden
+                            </label>
+                            <select id="estado-m-@orden.Id" name="estado"
+                                    class="form-select form-select-sm tf-status-select">
+                                @foreach (var estadoOpcion in actividad_1.Models.OrdenServicio.EstadosDisponibles)
+                                {
+                                    if (estadoOpcion == orden.Estado)
+                                    {
+                                        <option value="@estadoOpcion" selected>@estadoOpcion</option>
+                                    }
+                                    else
+                                    {
+                                        <option value="@estadoOpcion">@estadoOpcion</option>
+                                    }
+                                }
+                            </select>
+                            <button type="submit" class="btn tf-btn-primary btn-sm">Actualizar estado</button>
+                        </form>
                         <a asp-action="Details" asp-route-id="@orden.Id"
-                           class="btn tf-btn-outline w-100"
+                           class="btn tf-btn-outline w-100 mt-2"
                            aria-label="Ver detalle de la orden @orden.CodigoOrden">
                             Ver detalle
                         </a>

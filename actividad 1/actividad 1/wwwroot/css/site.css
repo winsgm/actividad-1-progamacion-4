@@ -610,6 +610,54 @@ a:focus-visible {
     color: #1a49b8;
 }
 
+/* ---------- Actualización de estado ---------- */
+
+.tf-action-group {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: .5rem;
+}
+
+.tf-status-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .4rem;
+}
+
+.tf-action-group .tf-status-form {
+    justify-content: flex-end;
+}
+
+.tf-status-select {
+    width: auto;
+    min-width: 9.5rem;
+    font-size: .82rem;
+}
+
+.tf-status-form-card {
+    justify-content: stretch;
+}
+
+.tf-status-form-card .tf-status-select {
+    flex: 1 1 8rem;
+    min-width: 0;
+}
+
+.tf-status-detail {
+    margin-top: 1rem;
+}
+
+.tf-status-detail .form-label {
+    margin-bottom: .4rem;
+    color: var(--tf-muted);
+    font-size: .74rem;
+    font-weight: 700;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+}
+
 /* ---------- Tarjetas de orden en móvil ---------- */
 
 .tf-order-card {
@@ -1114,5 +1162,11 @@ select.input-validation-error:focus {
 
     .tf-summary-cost strong {
         font-size: 1.6rem;
+    }
+
+    .tf-status-form-card .tf-status-select,
+    .tf-status-form-card .btn {
+        width: 100%;
+        flex: 1 1 100%;
     }
 }
