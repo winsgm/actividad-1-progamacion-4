@@ -1,0 +1,142 @@
+@model actividad_1.Models.OrdenServicio
+@{
+    ViewData["Title"] = "Nueva orden de servicio";
+}
+
+<div class="tf-page-head">
+    <div>
+        <a asp-action="Index" class="tf-back-link">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M9.5 3.5 5 8l4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            Volver al listado
+        </a>
+        <h1 class="tf-page-title">Nueva orden de servicio</h1>
+        <p class="tf-page-subtitle">
+            Completa los datos en orden: primero el cliente, luego el equipo y finalmente el diagnóstico.
+            El código de la orden se genera automáticamente al guardar.
+        </p>
+    </div>
+    <div class="tf-code-preview" aria-label="Código de orden asignado">
+        <span>Código asignado</span>
+        <strong>@Model.CodigoOrden</strong>
+    </div>
+</div>
+
+<form asp-action="Create" method="post" class="tf-form" novalidate>
+    <div asp-validation-summary="ModelOnly" class="tf-validation-summary" role="alert"></div>
+
+    @* ===== 1. Datos del cliente ===== *@
+    <section class="tf-card tf-form-section">
+        <header class="tf-section-head">
+            <span class="tf-section-num" aria-hidden="true">1</span>
+            <div>
+                <h2 class="tf-section-title">Datos del cliente</h2>
+                <p class="tf-section-help">¿Quién entrega el equipo y cómo podemos contactarlo?</p>
+            </div>
+        </header>
+        <div class="row g-3">
+            <div class="col-12 col-md-6">
+                <label asp-for="NombreCliente" class="form-label"></label>
+                <input asp-for="NombreCliente" class="form-control" placeholder="Ej. María Fernanda Quispe" autocomplete="name" />
+                <span asp-validation-for="NombreCliente" class="text-danger small"></span>
+            </div>
+            <div class="col-12 col-md-6">
+                <label asp-for="Telefono" class="form-label"></label>
+                <input asp-for="Telefono" class="form-control" placeholder="Ej. 712-34567" inputmode="tel" autocomplete="tel" />
+                <span asp-validation-for="Telefono" class="text-danger small"></span>
+            </div>
+        </div>
+    </section>
+
+    @* ===== 2. Datos del equipo ===== *@
+    <section class="tf-card tf-form-section">
+        <header class="tf-section-head">
+            <span class="tf-section-num" aria-hidden="true">2</span>
+            <div>
+                <h2 class="tf-section-title">Datos del equipo</h2>
+                <p class="tf-section-help">Identifica el tipo de equipo y su marca o modelo exacto.</p>
+            </div>
+        </header>
+        <div class="row g-3">
+            <div class="col-12 col-md-5">
+                <label asp-for="Equipo" class="form-label"></label>
+                <input asp-for="Equipo" class="form-control" list="tiposEquipo"
+                       placeholder="Ej. Laptop, Celular o TV" />
+                <datalist id="tiposEquipo">
+                    <option value="Laptop"></option>
+                    <option value="Celular"></option>
+                    <option value="TV"></option>
+                    <option value="Tablet"></option>
+                    <option value="Impresora"></option>
+                    <option value="Consola de videojuegos"></option>
+                </datalist>
+                <span asp-validation-for="Equipo" class="text-danger small"></span>
+            </div>
+            <div class="col-12 col-md-7">
+                <label asp-for="MarcaModelo" class="form-label"></label>
+                <input asp-for="MarcaModelo" class="form-control"
+                       placeholder="Ej. Lenovo IdeaPad 3 15ALC" autocomplete="off" />
+                <span asp-validation-for="MarcaModelo" class="text-danger small"></span>
+            </div>
+        </div>
+    </section>
+
+    @* ===== 3. Diagnóstico y costos ===== *@
+    <section class="tf-card tf-form-section">
+        <header class="tf-section-head">
+            <span class="tf-section-num" aria-hidden="true">3</span>
+            <div>
+                <h2 class="tf-section-title">Diagnóstico y costos</h2>
+                <p class="tf-section-help">Describe el fallo con el mayor detalle posible para agilizar la revisión.</p>
+            </div>
+        </header>
+        <div class="row g-3">
+            <div class="col-12">
+                <label asp-for="ProblemaReportado" class="form-label"></label>
+                <textarea asp-for="ProblemaReportado" class="form-control" rows="4"
+                          placeholder="Ej. La laptop no enciende; el LED de carga parpadea y se apaga a los pocos minutos."></textarea>
+                <span asp-validation-for="ProblemaReportado" class="text-danger small"></span>
+            </div>
+            <div class="col-12 col-md-4">
+                <label asp-for="Estado" class="form-label"></label>
+                <select asp-for="Estado" class="form-select">
+                    @foreach (var estado in actividad_1.Models.OrdenServicio.EstadosDisponibles)
+                    {
+                        <option value="@estado">@estado</option>
+                    }
+                </select>
+                <span asp-validation-for="Estado" class="text-danger small"></span>
+            </div>
+            <div class="col-12 col-md-4">
+                <label asp-for="CostoEstimado" class="form-label"></label>
+                <div class="input-group">
+                    <span class="input-group-text">Bs</span>
+                    <input asp-for="CostoEstimado" class="form-control" type="number"
+                           step="0.01" min="0" placeholder="0.00" inputmode="decimal" />
+                </div>
+                <span asp-validation-for="CostoEstimado" class="text-danger small"></span>
+            </div>
+            <div class="col-12 col-md-4">
+                <label asp-for="FechaIngreso" class="form-label"></label>
+                <input asp-for="FechaIngreso" class="form-control" type="date"
+                       max="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                <span asp-validation-for="FechaIngreso" class="text-danger small"></span>
+            </div>
+        </div>
+    </section>
+
+    <div class="tf-form-actions">
+        <a asp-action="Index" class="btn tf-btn-ghost btn-lg">Cancelar</a>
+        <button type="submit" class="btn tf-btn-primary btn-lg">
+            <svg width="18" height="18" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="m3.5 8.5 3 3 6-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            Guardar orden
+        </button>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

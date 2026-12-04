@@ -1,0 +1,213 @@
+@model IEnumerable<actividad_1.Models.OrdenServicio>
+@{
+    ViewData["Title"] = "Órdenes de servicio";
+    var buscar = ViewData["Buscar"] as string ?? string.Empty;
+    var estadoActual = ViewData["EstadoActual"] as string ?? string.Empty;
+    var ordenes = Model.ToList();
+    var hayFiltros = !string.IsNullOrWhiteSpace(buscar) || !string.IsNullOrWhiteSpace(estadoActual);
+}
+
+<div class="tf-page-head">
+    <div>
+        <span class="tf-eyebrow">Módulo de gestión</span>
+        <h1 class="tf-page-title">Órdenes de servicio</h1>
+        <p class="tf-page-subtitle">
+            Registra los equipos que ingresan al taller y consulta el estado de cada reparación
+            desde la computadora del mostrador o el celular del técnico.
+        </p>
+    </div>
+    <a asp-action="Create" class="btn tf-btn-primary btn-lg tf-page-cta">
+        <svg width="18" height="18" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+        </svg>
+        Nueva orden
+    </a>
+</div>
+
+<div class="row g-3 tf-stats" aria-label="Resumen de órdenes">
+    <div class="col-6 col-lg-3">
+        <div class="tf-stat">
+            <span class="tf-stat-label">Total de órdenes</span>
+            <span class="tf-stat-value">@ViewBag.Total</span>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="tf-stat tf-stat-accent">
+            <span class="tf-stat-label">Órdenes activas</span>
+            <span class="tf-stat-value">@ViewBag.Activas</span>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="tf-stat tf-stat-warning">
+            <span class="tf-stat-label">En diagnóstico</span>
+            <span class="tf-stat-value">@ViewBag.EnDiagnostico</span>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="tf-stat tf-stat-success">
+            <span class="tf-stat-label">Entregadas</span>
+            <span class="tf-stat-value">@ViewBag.Entregadas</span>
+        </div>
+    </div>
+</div>
+
+<form asp-action="Index" method="get" class="tf-filter" role="search">
+    <div class="row g-3 align-items-end">
+        <div class="col-12 col-lg-5">
+            <label for="buscar" class="form-label">Buscar orden</label>
+            <div class="tf-input-icon">
+                <svg width="18" height="18" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <circle cx="7" cy="7" r="4.5" stroke="currentColor" stroke-width="1.6" />
+                    <path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                </svg>
+                <input id="buscar" name="buscar" value="@buscar" class="form-control"
+                       placeholder="Código, cliente, equipo, marca o teléfono" autocomplete="off" />
+            </div>
+        </div>
+        <div class="col-12 col-sm-6 col-lg-3">
+            <label for="estado" class="form-label">Estado</label>
+            <select id="estado" name="estado" class="form-select">
+                @if (string.IsNullOrWhiteSpace(estadoActual))
+                {
+                    <option value="" selected>Todos los estados</option>
+                }
+                else
+                {
+                    <option value="">Todos los estados</option>
+                }
+
+                @foreach (var estado in actividad_1.Models.OrdenServicio.EstadosDisponibles)
+                {
+                    if (estadoActual == estado)
+                    {
+                        <option value="@estado" selected>@estado</option>
+                    }
+                    else
+                    {
+                        <option value="@estado">@estado</option>
+                    }
+                }
+            </select>
+        </div>
+        <div class="col-12 col-sm-6 col-lg-4">
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn tf-btn-primary flex-grow-1">Filtrar</button>
+                @if (hayFiltros)
+                {
+                    <a asp-action="Index" class="btn tf-btn-ghost">Limpiar</a>
+                }
+            </div>
+        </div>
+    </div>
+</form>
+
+<div class="tf-results-bar">
+    <p class="mb-0">
+        <strong>@ordenes.Count</strong>
+        @(ordenes.Count == 1 ? "orden encontrada" : "órdenes encontradas")
+    </p>
+    <span class="tf-results-hint">
+        @(hayFiltros ? "Resultados filtrados" : "Ordenadas por N.º de orden")
+    </span>
+</div>
+
+@if (!ordenes.Any())
+{
+    <div class="tf-card tf-empty">
+        <span class="tf-empty-icon" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+                <circle cx="10.5" cy="10.5" r="6" stroke="currentColor" stroke-width="1.8" />
+                <path d="m15 15 4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+            </svg>
+        </span>
+        <h2 class="tf-empty-title">No se encontraron órdenes</h2>
+        <p class="tf-empty-text">Prueba con otro término de búsqueda o registra una nueva orden de servicio.</p>
+        <a asp-action="Create" class="btn tf-btn-primary">Registrar nueva orden</a>
+    </div>
+}
+else
+{
+    @* ===== Vista de escritorio: tabla adaptable ===== *@
+    <div class="tf-card tf-table-card d-none d-lg-block">
+        <div class="table-responsive">
+            <table class="table tf-table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Orden</th>
+                        <th scope="col">Cliente</th>
+                        <th scope="col">Equipo</th>
+                        <th scope="col">Estado</th>
+                        <th scope="col" class="text-end">Costo estimado</th>
+                        <th scope="col">Ingreso</th>
+                        <th scope="col" class="text-end">Acción</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var orden in ordenes)
+                    {
+                        <tr>
+                            <td><span class="tf-code">@orden.CodigoOrden</span></td>
+                            <td>
+                                <div class="tf-client-cell">
+                                    <strong>@orden.NombreCliente</strong>
+                                    <span>@orden.Telefono</span>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="tf-client-cell">
+                                    <strong>@orden.Equipo</strong>
+                                    <span>@orden.MarcaModelo</span>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="tf-badge @orden.ClaseEstado">@orden.Estado</span>
+                            </td>
+                            <td class="text-end fw-semibold">@orden.CostoFormateado</td>
+                            <td class="text-nowrap">@orden.FechaIngreso.ToString("dd/MM/yyyy")</td>
+                            <td class="text-end">
+                                <a asp-action="Details" asp-route-id="@orden.Id"
+                                   class="btn tf-btn-outline btn-sm">
+                                    Ver detalle
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    @* ===== Vista móvil / tablet: tarjetas ===== *@
+    <div class="d-lg-none">
+        <div class="row g-3">
+            @foreach (var orden in ordenes)
+            {
+                <div class="col-12 col-md-6">
+                    <article class="tf-card tf-order-card">
+                        <div class="tf-order-card-head">
+                            <span class="tf-code">@orden.CodigoOrden</span>
+                            <span class="tf-badge @orden.ClaseEstado">@orden.Estado</span>
+                        </div>
+                        <h2 class="tf-order-client">@orden.NombreCliente</h2>
+                        <p class="tf-order-equipo">@orden.Equipo · @orden.MarcaModelo</p>
+                        <dl class="tf-order-meta">
+                            <div>
+                                <dt>Fecha de ingreso</dt>
+                                <dd>@orden.FechaIngreso.ToString("dd/MM/yyyy")</dd>
+                            </div>
+                            <div>
+                                <dt>Costo estimado</dt>
+                                <dd>@orden.CostoFormateado</dd>
+                            </div>
+                        </dl>
+                        <a asp-action="Details" asp-route-id="@orden.Id"
+                           class="btn tf-btn-outline w-100"
+                           aria-label="Ver detalle de la orden @orden.CodigoOrden">
+                            Ver detalle
+                        </a>
+                    </article>
+                </div>
+            }
+        </div>
+    </div>
+}
